@@ -22,6 +22,12 @@ void *  _ISReadJPGToRGB(HISSRC h, DWORD * pw, DWORD * ph);
 
 int     _ISWriteRGBToJPG(HISDEST hd, void * pData, int nWidth, int nHeight, int nQuality, int nFlags);
 
+/* Raw decoder RGB24 (top-down RGB, not the internal bottom-up BGR). */
+int     _ISWriteDecodedRGBToJPG(HISDEST hd, const void *pData, int nWidth,
+                                int nHeight, int nQuality, int nFlags);
+void    _ISResizeDecodedRGB(const void *pSrc, int srcW, int srcH,
+                            void *pDst, int dstW, int dstH);
+
 void    _ISDrawRGB(HDC hDC, void * pData, int srcW, int srcH,
                    int dstX, int dstY, int dstW, int dstH, void * reserved);
 

@@ -616,7 +616,10 @@ struct External_Stream_Dll {
 		HMENU Extern_Menu;
 };
 
-struct External_Stream_Dll Ext_Dll[5];
+#ifndef MD_MAX_PLUGINS
+#define MD_MAX_PLUGINS 5 /* original MultiDec application */
+#endif
+struct External_Stream_Dll Ext_Dll[MD_MAX_PLUGINS];
 int External_Dll_Count;
 
 #define MDAPI_GET_TRANSPONDER        0x01020000

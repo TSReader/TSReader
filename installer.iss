@@ -87,6 +87,10 @@ Source: "{#SourcePath}\Sources\*.dll"; DestDir: "{app}\Sources"; Flags: ignoreve
 ; Source plugin DLLs from Rod's posthumous archive (2019-2022 builds, additive — no overlap with Sources\)
 Source: "{#SourcePath}\Sources_Archive\*.dll"; DestDir: "{app}\Sources"; Flags: ignoreversion
 
+; New source modules built with this project
+Source: "{#SourcePath}\build\Release\TSReader_StreamReader.dll"; DestDir: "{app}\Sources"; Flags: ignoreversion
+Source: "{#SourcePath}\build\Release\TSReader_DekTecModern.dll"; DestDir: "{app}\Sources"; Flags: ignoreversion skipifsourcedoesntexist
+
 ; Forwarder DLLs
 Source: "{#SourcePath}\Forwarders\*.dll"; DestDir: "{app}\Forwarders"; Flags: ignoreversion
 

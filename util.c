@@ -1116,20 +1116,9 @@ void GenerateSizedThumbnail(BYTE * pImage, int nDestWidth, int nDestHeight, int 
 		pDestBuffer = LocalAlloc(LPTR, nDestWidth * nDestHeight * 3);
 		v->nThumbnailImageCount++;
 	}
-	//if (nDestWidth < x || nDestHeight < nSourceHeight)
-		_ISResizeRGB(pImage,
-				   x,
-				   nSourceHeight,
-				   pDestBuffer,
-				   nDestWidth,
-				   nDestHeight);
-	/*else
-		_ISDecimateRGB(pImage,
-				   x,
-				   nSourceHeight,
-				   pDestBuffer,
-				   nDestWidth,
-				   nDestHeight);*/
+	// libmpeg2 RGB24 and the YUV decoders produce top-down RGB.
+	// Convert resized output to the ImgSource replacement's bottom-up BGR.
+	_ISResizeDecodedRGB(pImage, x, nSourceHeight, pDestBuffer, nDestWidth, nDestHeight);
 	v->pat.pmt[nESParsePMTIndex].es[nESParseESIndex].pRGBVideoFrame = pDestBuffer;
 
 	LeaveCriticalSection(&v->csThumbnails);
@@ -1411,7 +1400,7 @@ void DecoderThread_SaveThumbnail(char * szStatus, int nES, int width, int height
 				if (nSourceHeight == 1088)
 					nSourceHeight = 1080;
 
-				_ISWriteRGBToJPG(hDestinationObject,
+				_ISWriteDecodedRGBToJPG(hDestinationObject,
 								 picbuf,
 								 width,
 								 nSourceHeight,

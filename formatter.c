@@ -16,7 +16,7 @@ void ATSCHuffmanDecode(int nBitBufferIndex, int type, int bytes, char * outtext)
 int GetLogicalChannelNumber(int nProgramNumber);
 
 extern PVARIABLES v;
-extern Extern_Descriptor_Decode DescriptorDecode[5];
+extern Extern_Descriptor_Decode DescriptorDecode[MD_MAX_PLUGINS];
 
 int nLayer1Rates[] = {-1, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448};
 int nLayer2Rates[] = {-1, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384};
@@ -932,7 +932,7 @@ void DecodeDescriptorNames(char * szDescriptor, BYTE nDescriptorID)
 		int i;
 
 		// User decoding in Pro
-		for (i = 0; i < 5; i++)
+		for (i = 0; i < MD_MAX_PLUGINS; i++)
 		{
 			if (DescriptorDecode[i] != NULL)
 			{
@@ -2520,7 +2520,7 @@ void DecodeMPEG2Descriptor(BYTE * pDescriptorData, BOOL fHTMLMode)
 		int i;
 
 		// User decoding in Pro
-		for (i = 0; i < 5; i++)
+		for (i = 0; i < MD_MAX_PLUGINS; i++)
 		{
 			if (DescriptorDecode[i] != NULL)
 			{

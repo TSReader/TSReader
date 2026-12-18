@@ -210,3 +210,7 @@ rmdir /s /q build
 cmake -G "Visual Studio 18 2026" -A Win32 -B build
 cmake --build build --config Release
 ```
+
+## Three-extension variant
+
+See [EXTENSIONS_README.md](EXTENSIONS_README.md) for the live mosaic, modern DekTec ASI and TBS StreamReader source, and the Windows build instructions.
