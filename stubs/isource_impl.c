@@ -21,6 +21,7 @@
 
 #define STB_IMAGE_RESIZE2_IMPLEMENTATION
 #include "stb_image_resize2.h"
+#include "decoder_rgb.h"
 
 /* ======================================================================
    Source/Dest handle types (simple file path wrappers)
@@ -82,19 +83,8 @@ void _ISCloseDest(HISDEST h)
 static BYTE * rgb_topdown_to_bgr_bottomup(unsigned char * stb_data, int w, int h)
 {
     BYTE * out = (BYTE *)GlobalAlloc(GPTR, w * h * 3);
-    int row, col;
     if (!out) return NULL;
-    for (row = 0; row < h; row++)
-    {
-        BYTE * dst_row = out + (h - 1 - row) * w * 3;
-        unsigned char * src_row = stb_data + row * w * 3;
-        for (col = 0; col < w; col++)
-        {
-            dst_row[col * 3 + 0] = src_row[col * 3 + 2]; /* B */
-            dst_row[col * 3 + 1] = src_row[col * 3 + 1]; /* G */
-            dst_row[col * 3 + 2] = src_row[col * 3 + 0]; /* R */
-        }
-    }
+    decoder_rgb_to_dib(stb_data, out, w, h);
     return out;
 }
 
@@ -157,6 +147,16 @@ int _ISWriteRGBToJPG(HISDEST hd, void * pData, int nWidth, int nHeight, int nQua
     result = stbi_write_jpg(hd->szPath, nWidth, nHeight, 3, rgb, nQuality);
     free(rgb);
     return result;
+}
+
+/* Full-resolution decoder output is already exactly the layout stb needs.
+   In particular, the first row is the top and the components are R,G,B. */
+int _ISWriteDecodedRGBToJPG(HISDEST hd, const void *pData,
+                            int nWidth, int nHeight, int nQuality, int nFlags)
+{
+    (void)nFlags;
+    if (!hd || !pData || nWidth <= 0 || nHeight <= 0) return 0;
+    return stbi_write_jpg(hd->szPath, nWidth, nHeight, 3, pData, nQuality);
 }
 
 /* ======================================================================
@@ -257,6 +257,15 @@ void _ISResizeRGB(void * pSrc, int srcW, int srcH,
     }
     free(rgb_src);
     free(rgb_dst);
+}
+
+/* Raw video-decoder frames are top-down RGB, unlike internal images
+   passed to _ISResizeRGB. Normalize at the decoder/thumbnail boundary. */
+void _ISResizeDecodedRGB(const void *pSrc, int srcW, int srcH,
+                         void *pDst, int dstW, int dstH)
+{
+    resize_decoded_rgb_to_dib((const unsigned char *)pSrc, srcW, srcH,
+                               (unsigned char *)pDst, dstW, dstH);
 }
 
 /* ======================================================================

@@ -3298,6 +3298,7 @@ BEGIN
         MENUITEM "Stream Monitor...\tAlt+S",    ID_VIEW_STREAMMONITOR
         MENUITEM "Table List...\tAlt+L",        ID_VIEW_TABLELIST
         MENUITEM "Video Mosaic...\tCtrl+M",     ID_VIEW_VIDEOMOSAIC
+        MENUITEM "Live Video Mosaic...", ID_VIEW_LIVEMOSAIC
     END
     POPUP "Record"
     BEGIN

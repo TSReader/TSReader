@@ -208,6 +208,7 @@ set(TSREADER_SOURCES
     Forwarder.c
     GPSSignal.c
     mosaic.c
+    live_mosaic.c
     ProfileBrowser.c
     reed-solomon.c
     RokuTelnetInterface.c
@@ -283,6 +284,14 @@ target_link_libraries(TSReader PRIVATE
     odbc32 odbccp32
 )
 
+# The original x86 decoder and PEGRPCS libraries predate SafeSEH metadata.
+# Restrict the linker compatibility exception to this executable; it does
+# not change compiler or system-wide security settings.
+if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    target_link_options(TSReader PRIVATE /SAFESEH:NO /LARGEADDRESSAWARE)
+    # Allow up to 4 GiB x86 virtual address space on 64-bit Windows.
+endif()
+
 # Copy runtime DLLs (TSReader_SourceHelper.dll is now built directly
 # into $<TARGET_FILE_DIR:TSReader> by its own CMake target above)
 foreach(DLL libfaad2.dll PEGRPCS.DLL)
@@ -296,3 +305,43 @@ foreach(DLL libfaad2.dll PEGRPCS.DLL)
 endforeach()
 
 install(TARGETS TSReader RUNTIME DESTINATION bin)
+
+# Three scoped extensions: native source DLLs + runtime-loaded live mosaic.
+# Do not change the upstream application's default edition or licensing paths.
+if(WIN32)
+    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+        message(FATAL_ERROR "TSReader and its source plug-ins require Win32/x86.")
+    endif()
+    set(MODERN_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Extensions/ModernSources")
+    add_library(TSReader_StreamReader SHARED
+        "${MODERN_SOURCE_DIR}/streamreader.cpp"
+        "${MODERN_SOURCE_DIR}/streamreader.rc"
+        "${MODERN_SOURCE_DIR}/source_exports.def")
+    target_include_directories(TSReader_StreamReader PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(TSReader_StreamReader PRIVATE ole32 user32)
+
+    option(TSREADER_MODERN_DEKTEC "Build native modern DekTec ASI input" OFF)
+    set(DTAPI_INCLUDE_DIR "" CACHE PATH "Directory containing modern DTAPI.h")
+    set(DTAPI_LIBRARY "" CACHE FILEPATH "Matching Win32 Release /MT DTAPIMT.lib")
+    if(TSREADER_MODERN_DEKTEC)
+        if(NOT EXISTS "${DTAPI_INCLUDE_DIR}/DTAPI.h" OR NOT EXISTS "${DTAPI_LIBRARY}")
+            message(FATAL_ERROR "Install the DekTec Windows SDK and set DTAPI_INCLUDE_DIR and DTAPI_LIBRARY (x86 DTAPIMT.lib).")
+        endif()
+        add_library(TSReader_DekTecModern SHARED
+            "${MODERN_SOURCE_DIR}/modern_asi.cpp"
+            "${MODERN_SOURCE_DIR}/modern_asi.rc"
+            "${MODERN_SOURCE_DIR}/source_exports.def")
+        target_include_directories(TSReader_DekTecModern PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}" "${DTAPI_INCLUDE_DIR}")
+        target_compile_definitions(TSReader_DekTecModern PRIVATE _DTAPI_DISABLE_AUTO_LINK)
+        target_link_libraries(TSReader_DekTecModern PRIVATE
+            "${DTAPI_LIBRARY}" ws2_32 iphlpapi setupapi comctl32 wbemuuid psapi
+            ole32 oleaut32 user32 advapi32 winmm cfgmgr32)
+
+        # The vendor's x86 DTAPIMT.lib includes objects without SafeSEH
+        # metadata. Keep this compatibility option local to this DLL.
+        if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+            target_link_options(TSReader_DekTecModern PRIVATE /SAFESEH:NO)
+        endif()
+    endif()
+endif()

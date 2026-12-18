@@ -998,6 +998,7 @@
 #define ID_EXPORT_GPSSIGNALEXPORT       50248
 #define ID_FORWARD_SETTINGS             50249
 #define ID_FORWARD_DLL_BASE             50250
+#define ID_VIEW_LIVEMOSAIC              50400
 #define ID_PLUGINS                      65530
 
 // Next default values for new objects

@@ -1,13 +1,20 @@
+#pragma once
+#define MD_MAX_PLUGINS 64
+#define MD_MAX_DIALOGS 128
+
 void MD__Unload_External_Dll(int Nummer);
-void MD__Send_External_DLL_Menu_Cmd(unsigned int MessageId);
+BOOL MD__Send_External_DLL_Menu_Cmd(unsigned int MessageId);
+void MD__SourceRestart(void);
+BOOL MD__TranslateDialogMessage(MSG *msg);
 int MD__Load_External_Dll(HINSTANCE hInstance);
 void MD__StartPluginsRunning(HINSTANCE hInst, HWND hWnd);
 BOOL MD__ExternCommandDispatch(HWND hWnd,UINT message,UINT wParam,LONG lParam);
+struct TCA_System;
 void MD__ChannelChange(int nProgramNumber,
 					   int nVideoPID, int nAudioPID, int nTeletextPID, int nPCRPID,
 					   int nPMTPID, int nECMPID, struct TCA_System * CA,
 					   char * szChannelName);
-void MD__DataToFilters(BYTE * pData, int * nSize, int * nPacketLength);
+BOOL MD__DataToFilters(BYTE * pData, int * nSize, int * nPacketLength);
 void MD__Shutdown();
 void MD__IPDataToFilters(int nPID, BYTE * pData, PMPEIPPACKET pmpeippacket);
 
